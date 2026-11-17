@@ -18,7 +18,9 @@ Entries are exploratory unless explicitly marked as validated findings or accept
 
 **Proposed bench hardware, 17 November 2026.** Build passive inline PCBs that pass the six RJ12 conductors straight through between a Fanatec accessory and the wheelbase, with labeled probe points for the Rigol MHO984. This would let us capture startup and accessory activity while the original pair is operating. The hand-built cable tap has already been tried on the wheelbase. The PCB version is still an idea.
 
-The proposed `schematics/taps/` folder covers pedals, handbrake, SHIFTER1 (H-pattern), and SHIFTER2 (sequential). An open question is whether one numbered board with port-specific probe maps would suffice or whether separate layouts would make measurements easier.
+The proposed `schematics/taps/` folder covers pedals, handbrake, SHIFTER1 (H-pattern), and SHIFTER2 (sequential). The original four-board idea would put each port’s signal names directly beside the probe points.
+
+**Recommendation under discussion.** Start with one straight-through layout and build as many copies as needed. Give each conductor its own numbered probe loop, with enough room to attach adjacent Rigol probe hooks independently. Mark pin 1 and leave room for a replaceable port-specific legend aligned with the loops. Multiple copies could stay installed at once. Keep the six conductors electrically separate, including any pins that an accessory may tie together for detection. Identify the probe reference from the map for the connected port and accessory. A separate layout would be worth revisiting if a measurement calls for different circuitry or connectors.
 
 ### Hardware folder outline
 
