@@ -6,7 +6,16 @@ Ideas can remain in the [[Idea Inbox]] until they are ready. Upstream pull reque
 
 Status meanings: **Ready** = sufficiently defined; **In progress** = implementation or validation underway; **Upstream review** = submitted and awaiting integration; **Done** = the stated completion criteria are satisfied. A working local build or an open PR does not complete an upstream-integration objective.
 
-GitHub state and local worktrees were checked on November 17. Upstream and fork `main` are both at [8c48cfe](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54); all four PRs below remain open. Their corresponding local branch heads match the PR heads, and the four worktrees are clean. The local branch named `main` is older; use verified upstream state when resuming. Test results below are recorded session evidence, not newly rerun tests on November 17. The latest published firmware remains [0.6.2](https://github.com/Gugic/fanadapter/releases/tag/firmware-v0.6.2).
+GitHub state and local worktrees were checked on November 17. Upstream and fork `main` are both at [8c48cfe](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54); all four PRs below remain open. Their corresponding local branch heads match the PR heads, and the four worktrees are clean. The local branch named `main` is older; use verified upstream state when resuming. Results for those four PRs are recorded session evidence, not newly rerun tests on November 17. The pin-audit section records its own November 17 validation and adds a fifth worktree. The latest published firmware remains [0.6.2](https://github.com/Gugic/fanadapter/releases/tag/firmware-v0.6.2).
+
+### STM32H743VIT6 / WeAct V1.2 pin audit — Ready
+
+**Ready for private review; submission gate:** the owner requested review with two other sessions before deciding what to submit. The documentation/tooling branch is complete and pushed, but **no PR, including a draft, is open**. Do not open one as an automatic next step.
+
+- **Objective/reason:** review a bidirectional firmware-function ↔ physical-contact audit before corrected V0 routing decisions. Separate MCU capabilities, WeAct wiring and actual firmware use; avoid treating a source/drawing overlap as an observed malfunction.
+- **Changed:** source-pinned `breadboard-v1` JSON profile, all 92 numbered header contacts and 100 MCU package contacts, generated Markdown, lookup/validation tooling and two native CubeMX references. README/AGENTS documentation is synchronized; runtime firmware is unchanged. Branch [`audit-stm32-weact-v1.2`](https://github.com/EpiJunkie/fanadapter/tree/audit-stm32-weact-v1.2), head [4a95c9a](https://github.com/EpiJunkie/fanadapter/commit/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee), based on upstream `8c48cfe`.
+- **Verified/limits:** eight regression tests and source/reference/coverage checks pass; regeneration is clean; both required queries resolve P1:30 / C8 / PC8 / TIM3_CH3 / microSD D0. Both `.ioc` files reopen/save byte-identically with CubeMX 6.18.1 CLI. No GUI inspection, new firmware build or electrical bench check; analog placeholders in the annotated `.ioc` retain labels only. First module V1.2 is owner-confirmed; the second revision and individual contact mappings remain unverified. F1 is confirmed uncorrected in hardware/design; dedicated handbrake testing has not occurred.
+- **Next:** review the [proposed-PR wiki page](https://github.com/EpiJunkie/fanadapter/wiki/STM32H743VIT6-and-WeAct-V1.2-Pin-Audit) and branch with the two other sessions, resolve feedback, then let the owner decide whether to submit. PWM relocation, compatibility strategy, V0 routing and other hardware features remain outside this branch.
 
 ### STM32 startup reset diagnostics — Upstream review
 
@@ -85,6 +94,7 @@ GitHub state and local worktrees were checked on November 17. Upstream and fork 
 
 These **Done** milestones describe completed session outcomes; upstream integration remains pending in the entries above.
 
+- **Done — pin-audit review artifacts prepared.** The [fork branch](https://github.com/EpiJunkie/fanadapter/tree/audit-stm32-weact-v1.2) and [[STM32H743VIT6 and WeAct V1.2 Pin Audit]] handoff are published. This completes preparation only; private review and the submission decision remain queued above. No PR was opened.
 - **Done — compatibility and receive-fix bench validation for the recorded setup.** Connection recovery, saved-setting power-cycle persistence, development refresh and production preview checks passed; later local 0.6.4 pedal mapping/persistence and wheelbase/GT7 checks passed. [#65](https://github.com/Gugic/fanadapter/pull/65), [#66](https://github.com/Gugic/fanadapter/pull/66). Different test rounds had different coverage; see [[Shared Investigations]] rather than assuming every procedure was repeated on every firmware.
 - **Done — floating-panel user acceptance and local-preview cleanup.** User reported successful testing and added screenshots to [#67](https://github.com/Gugic/fanadapter/pull/67). Preview processes on ports **14174 and 14176** were stopped; no listeners remained when rechecked November 17. Worktrees and builds were retained.
 - **Done — review record and follow-up tracking.** Dependency rationale moved into [#65](https://github.com/Gugic/fanadapter/pull/65)'s expandable description rather than a permanent repository artifact. Fork issues [#1](https://github.com/EpiJunkie/fanadapter/issues/1) and [#2](https://github.com/EpiJunkie/fanadapter/issues/2) preserve the two distinct test follow-ups. These tracking/documentation steps do not mean the runners are implemented.
@@ -99,6 +109,7 @@ Working root: `/Users/epijunkie/Source/Gugic/`.
 | `fanadapter-webconfig-maintenance-2026-11-07` | `consolidate-webconfig-dependencies` / #65 |
 | `fanadapter-usb-receive-fix-2026-11-12` | `fix-usb-receive-errors` / #66 |
 | `fanadapter-sticky-live-outputs-2026-11-13` | `sticky-live-outputs` / #67 |
+| `fanadapter-pin-audit-2026-11-17` | `audit-stm32-weact-v1.2` / private review; no PR |
 
 The preview URLs are historical, not running services. Recheck remote heads/status before resuming. Keep upstream PRs self-contained and preserve user-added screenshots. Current implementation docs are in each branch's README/PROTOCOL/PORT-STATUS files; this notebook is a handoff, not a replacement.
 
