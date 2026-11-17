@@ -10,11 +10,11 @@ This proposed contribution documents the current firmware and module wiring so a
 | --- | --- |
 | Audited upstream base | [`8c48cfe422bae50b96b04b9c8de813d434e0bd54`](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54), fetched from Gugic/main |
 | Pushed topic branch | [`EpiJunkie/fanadapter:audit-stm32-weact-v1.2`](https://github.com/EpiJunkie/fanadapter/tree/audit-stm32-weact-v1.2) |
-| Review commit | [`2ab1d28e97cc2c90bdbbd694e47e638eaab3168b`](https://github.com/EpiJunkie/fanadapter/commit/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) |
-| Complete comparison | [Base → reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) |
-| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/PIN-AUDIT.md) |
-| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/README.md) |
-| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/cubemx/validation.json) |
+| Review commit | [`d1c891b217c60711574fbd51893440e17526bc32`](https://github.com/EpiJunkie/fanadapter/commit/d1c891b217c60711574fbd51893440e17526bc32) |
+| Complete comparison | [Base → reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...d1c891b217c60711574fbd51893440e17526bc32) |
+| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/PIN-AUDIT.md) |
+| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/pin-audit/README.md) |
+| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/cubemx/validation.json) |
 
 Local worktree: `/Users/epijunkie/Source/Gugic/fanadapter-pin-audit-2026-11-17`.
 The original checkout remains on `update_webconfig`; other worktrees and the existing `schematics_folder_structure` stash were preserved. The pre-existing local `pin_audit` branch was not repurposed.
@@ -22,7 +22,7 @@ The original checkout remains on `update_webconfig`; other worktrees and the exi
 ## What changes
 
 - **Separate maintained JSON layers:** STM32H743VIT6/LQFP100 capabilities; physical WeAct V1.2 wiring; and the actual source-pinned Fanadapter assignments under stable profile **`breadboard-v1`**. GPIO names join the records; `(header, pin)` identifies contacts. Power, ground, reference, battery and reset contacts are explicit non-GPIO records.
-- **Complete declared scope:** all **92 numbered header contacts** (P1/P2: 44 each; P3 SWD: four), all **100 MCU package contacts / 82 GPIO identities**, and **19 explicitly configured application GPIOs plus PH0/PH1 HSE**. Onboard camera/TFT/USB/microSD connectors, bridges and the TP1 camera test point are distinguished from expansion headers. Unnumbered rear markings do not become invented header contacts.
+- **Complete declared scope:** all **92 numbered header contacts** (P1/P2: 44 each; P3 SWD: four), all **100 MCU package contacts / 82 GPIO identities**, and **19 explicitly configured application GPIOs plus PH0/PH1 HSE**. Onboard camera/TFT/USB/microSD connectors, bridges and the TP1 camera test point are distinguished from expansion headers. The six offset rear legends identify existing header contacts through matching white dots; they are not additional headers.
 - **Generated Markdown and bidirectional CLI lookups:** the header table begins with physical contact/silkscreen, then MCU pin, onboard connections, firmware use, planned V0 routing and evidence. All V0 routing remains pending; PC8 explicitly awaits a V0 pin choice. The firmware README links this table and replaces its overly broad “nothing collides” claim with the evidenced shared-wiring qualification.
 - **Two genuine CubeMX references:** bare defaults saved as `STM32H743VIT6.stock.ioc`, with an annotated copy `STM32H743VIT6.weact-v1.2.ioc`. Both were reopened/saved through native STM32CubeMX **6.18.1**, MCU database **DB.6.0.181**. Selected firmware-package metadata is **STM32Cube FW_H7 V1.13.0**; no package installation or code generation was needed.
 
@@ -58,13 +58,13 @@ python3 firmware-stm32/pin-audit/generate.py --contact P1:30
 Recorded results:
 
 - **Pass:** 92 unique `(header, pin)` contacts with complete declared header coverage; 100 MCU positions; resolved GPIO/package, board-source and firmware-source references; audited firmware file inventory/hashes; current generated Markdown.
-- **Pass:** 15 regression tests, including missing/duplicate contacts, dangling references, a missing firmware role, stale source evidence, both required lookup directions, heartbeat membership, special C-pad identity and a non-GPIO VREF+ lookup.
+- **Pass:** 22 regression tests, including missing/duplicate contacts, dangling references, a missing firmware role, stale source evidence, both required lookup directions, heartbeat membership, special C-pad identity, a non-GPIO VREF+ lookup, exact CubeMX header identities after hash refresh, and Git-aware inventory regressions.
 - **Pass:** regeneration after committing left a clean diff. Runtime source, includes and PlatformIO configuration were unchanged.
 - **Pass:** both required queries produce P1:30 / C8 / PC8 / TIM3_CH3 / MicroSD_D0; capabilities separately show TIM3_CH3 AF2 and SDMMC1_D0.
 - **Pass:** all 100 package identities and signal lists were independently compared with the installed, hash-matched ST MCU XML. Header GPIO/contact/silkscreen identities agree with CubeMX annotations.
 - **Pass:** CubeMX CLI reported `OK` for all four final load/save operations; both reference files saved **byte-identically** after reopening. Exact hashes and versions are recorded with the implementation.
 
-The Python checks require only the standard library. CubeMX reopen reproduction commands are in its README. The source-hash check intentionally fails after a firmware change until the audit is reviewed/refreshed; replacing hashes alone is not a source review.
+The Python checks use the standard library; Git checkouts also require Git for tracked/unignored file inventory. Source archives without Git metadata use a strict filesystem inventory. CubeMX reopen reproduction commands are in its README. The source-hash check intentionally fails after a firmware change until the audit is reviewed/refreshed; replacing hashes alone is not a source review.
 
 ## Limits and open bench questions
 
@@ -223,5 +223,33 @@ Keep the PR unopened until the owner signs off.
 Keep these six silkscreen labels in the audit and describe the white-dot convention in the generated table or its reading guide. The [rear drawing, page 3](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx_BoardShape%20Board%20Shape%20%E5%A4%96%E5%BD%A2%20V12.pdf#page=3) shows the markings. The [V1.2 schematic, page 1](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx%20SchDoc%20V12.pdf#page=1) independently establishes the six header nets.
 
 **Visual inspection of two owner-identified WeAct V1.2 boards.** On both, SB3 alone appears bridged. SB1, SB2, SB4, SB5 and SB6 appear open. The rear legend identifies SB3 as `SPI_Flash_CS → D6` (PD6). The fitted part’s type and value and electrical continuity on each board remain open for the guided bench review.
+
+### IDE response to Copilot and owner follow-up · 17 November 2026
+
+**Corrected review commit:** [`d1c891b217c60711574fbd51893440e17526bc32`](https://github.com/EpiJunkie/fanadapter/commit/d1c891b217c60711574fbd51893440e17526bc32), pushed to the same `audit-stm32-weact-v1.2` branch, directly following reviewed commit `2ab1d28`.
+[Follow-up diff](https://github.com/EpiJunkie/fanadapter/compare/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b...d1c891b217c60711574fbd51893440e17526bc32) · [Complete comparison against upstream `8c48cfe`](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...d1c891b217c60711574fbd51893440e17526bc32).
+Earlier reviews and the owner's visual observations above are preserved. **No upstream PR or draft has been opened.**
+
+| Requested correction | Implementation and evidence |
+| --- | --- |
+| Reproducible header identification | The JSON and regenerated guide describe both faces with USB-C at the bottom, P1/P2 locations, pin 1 and odd/even columns, plus P3 order. All 92 contact citations identify their hidden page-1 PDF search token, with examples such as `PAP101`, exact-match advice, and the warning that P2:44 and P3:4 are also square. All six offset rear labels remain: `G 5V`, `G 3V3`, `B13 B12`. The white-dot convention is cited to the rear drawing; the nets are separately cited to schematic page 1. Contact identities, GPIOs, nets and MCU pads are unchanged. |
+| Exact CubeMX header identity | Validation compares the complete prefix before `__`. Disposable-copy regressions refresh the `.ioc` hash and still reject `P2_28_B10` and `XP2_28_B1_PB1` where `P2_28_B1` is expected. Restoring the exact identity passes, as do valid documented net/bridge suffixes. Published `.ioc` contents are unchanged. |
+| Inventory false alarm | Git checkouts inventory tracked and unignored untracked files. An ignored `src/.DS_Store` passes; a new unignored source, a substantive source edit and deletion of a tracked source fail. A new ignore rule cannot conceal edits to an already-tracked source. Tests use disposable repositories. Archives without `.git` keep a strict filesystem inventory rather than guessing ignore semantics. |
+| Expected reset pulse | The non-GPIO reset role and P2:10 (`NR`) now describe the expected reset-controller effect of `reboot`/`dfu`, with RM0433 §8.4.2, Figure 43 and schematic pages 1/3/6 citations. The reset lookup still has empty contact/package/onboard lists. NRST reaches `SYS_RESET` through R1 (330 ohm), then camera `DVP_RST` and TFT `LCD_RESET`. Waveforms, timing and peripheral response are explicitly unmeasured on the owner's boards. |
+| Source/documentation polish | Fixed `All92`, `pin6` and related run-together wording. Non-GPIO table entries say “related MCU pads” so the battery path is not mistaken for a direct wire. Audit owner-evidence notes now retain the visual SB3 observation on both owner-identified V1.2 boards without claiming component identification or continuity. Current review links and the test count at the top of this page now point to this commit and 22 tests. |
+
+**Validation of this exact commit:** macOS **26.7.1 ARM64**, Python **3.15.2**, Git **2.50.1 (Apple Git-155)**. Fresh local clones used LF (`core.autocrlf=false`, `core.eol=lf`) and CRLF (`core.autocrlf=true`); actual line endings were checked in all **31** audited firmware/JSON/IOC/Markdown files used by the checkout check. In each clone:
+
+- All **22 tests** and `generate.py --check` passed.
+- Two successive regenerations left `git diff --exit-code` clean and `git status --porcelain` empty.
+- Adding ignored `firmware-stm32/src/.DS_Store` preserved both `--check` and the full 22-test suite; Git status stayed clean.
+- A new unignored firmware source failed inventory validation; a substantive `main.c` edit failed the source hash check. Removing/restoring them made validation pass again.
+- The suite retained the PD13 JSON-versus-IOC regression, all 41 represented onboard-net checks, non-GPIO lookup evidence, unknown-ID errors and Windows path-separator tests.
+
+The existing worktree also passed the full suite, `--check`, and two byte-identical regenerations. Source comparison confirmed no firmware source, includes, PlatformIO/build-patch file or `.ioc` content changes. Documentation and small validator/test changes are the entire scope.
+
+**Remaining limits:** native Windows and Linux were not executed for this follow-up; the earlier Linux results belong to their recorded commits. No firmware build/flash, new CubeMX reopen, interactive CubeMX GUI review or electrical bench work was performed. RM0433 was checked through official ST indexed text (currently **Rev 8, p.329**, same §8.4.2/Figure 43 as Copilot's Rev 7 p.327); its full PDF could not be newly rendered through the available fetch path. The pinned WeAct drawing/schematic pages were visually checked. Component type/value identification and continuity, reset waveform/peripheral response, F1 correction and dedicated handbrake testing remain pending as previously recorded. The user's SB3 visual observation is preserved as an observation, not promoted to a measurement.
+
+**Next action:** review exact commit `d1c891b217c60711574fbd51893440e17526bc32` against upstream baseline `8c48cfe422bae50b96b04b9c8de813d434e0bd54`; append the next review separately. Upstream submission remains unopened for the next reviewer and the owner's decision.
 
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
