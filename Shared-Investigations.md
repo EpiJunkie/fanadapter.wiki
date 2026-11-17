@@ -34,4 +34,10 @@ Local implementation references are `/Users/epijunkie/Source/WheelbaseOpenGatewa
 
 The STLINK-V3SET is now available. The November 17 decision is to defer further DFU bench work until the current open PRs are merged/closed, then capture the failed state without resetting/downloading. No debugger evidence or resolved root cause is claimed.
 
+## STM32 and WeAct pin audit
+
+**Scope under discussion, 17 November 2026.** Capture the existing firmware configuration before evaluating pin moves. Record the exact commit, local changes and tool versions. Trace each signal through its STM32 pin and active peripheral function, the WeAct schematic and header position, and the carrier or breadboard connection. Keep source findings, drawing-based inferences and physical checks distinguishable.
+
+**Example from upstream `8c48cfe`.** Fanadapter configures PC8 as TIM3 channel 3 for the handbrake PWM fallback. The WeAct V1.2 drawing also connects PC8 to the microSD data line `SDMMC1_D0`. Using that SD interface would compete for the pin. Whether this matters to V0 is a design question. This comparison has not been checked on either physical module. [Firmware initialization](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/outputs.c#L96-L104) · [WeAct V1.2 schematic](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx%20SchDoc%20V12.pdf)
+
 [[Home]]
