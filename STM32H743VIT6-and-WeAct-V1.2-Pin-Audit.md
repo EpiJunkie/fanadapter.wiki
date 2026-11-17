@@ -2,7 +2,7 @@
 
 This proposed contribution documents the current firmware and module wiring so a reviewer can answer both questions: **given a firmware function, where can I probe it; given a physical header contact, what is wired there and what does the firmware do with it?**
 
-**Prepared for private review, 17 November 2026.** The completed branch is pushed to the fork. **No GitHub PR, including a draft, has been opened.** The owner will review this branch/page with two other sessions before deciding what to submit upstream. This is documentation and small audit tooling; runtime firmware is unchanged.
+**Prepared for private review, 17 November 2026.** The completed branch is pushed to the fork. **No GitHub PR, including a draft, has been opened.** The review log records the independent reviews and follow-up. The owner will decide when to submit upstream. This is documentation and small audit tooling; runtime firmware is unchanged.
 
 ## Review references
 
@@ -10,11 +10,11 @@ This proposed contribution documents the current firmware and module wiring so a
 | --- | --- |
 | Audited upstream base | [`8c48cfe422bae50b96b04b9c8de813d434e0bd54`](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54), fetched from Gugic/main |
 | Pushed topic branch | [`EpiJunkie/fanadapter:audit-stm32-weact-v1.2`](https://github.com/EpiJunkie/fanadapter/tree/audit-stm32-weact-v1.2) |
-| Review commit | [`4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee`](https://github.com/EpiJunkie/fanadapter/commit/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee) |
-| Complete comparison | [Base → audit branch](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...audit-stm32-weact-v1.2) |
-| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee/firmware-stm32/PIN-AUDIT.md) |
-| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee/firmware-stm32/pin-audit/README.md) |
-| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee/firmware-stm32/cubemx/validation.json) |
+| Review commit | [`2ab1d28e97cc2c90bdbbd694e47e638eaab3168b`](https://github.com/EpiJunkie/fanadapter/commit/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) |
+| Complete comparison | [Base → reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) |
+| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/PIN-AUDIT.md) |
+| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/README.md) |
+| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/cubemx/validation.json) |
 
 Local worktree: `/Users/epijunkie/Source/Gugic/fanadapter-pin-audit-2026-11-17`.
 The original checkout remains on `update_webconfig`; other worktrees and the existing `schematics_folder_structure` stash were preserved. The pre-existing local `pin_audit` branch was not repurposed.
@@ -58,7 +58,7 @@ python3 firmware-stm32/pin-audit/generate.py --contact P1:30
 Recorded results:
 
 - **Pass:** 92 unique `(header, pin)` contacts with complete declared header coverage; 100 MCU positions; resolved GPIO/package, board-source and firmware-source references; audited firmware file inventory/hashes; current generated Markdown.
-- **Pass:** eight regression tests, including missing/duplicate contacts, dangling references, a missing firmware role, stale source evidence, both required lookup directions, heartbeat membership, special C-pad identity and a non-GPIO VREF+ lookup.
+- **Pass:** 15 regression tests, including missing/duplicate contacts, dangling references, a missing firmware role, stale source evidence, both required lookup directions, heartbeat membership, special C-pad identity and a non-GPIO VREF+ lookup.
 - **Pass:** regeneration after committing left a clean diff. Runtime source, includes and PlatformIO configuration were unchanged.
 - **Pass:** both required queries produce P1:30 / C8 / PC8 / TIM3_CH3 / MicroSD_D0; capabilities separately show TIM3_CH3 AF2 and SDMMC1_D0.
 - **Pass:** all 100 package identities and signal lists were independently compared with the installed, hash-matched ST MCU XML. Header GPIO/contact/silkscreen identities agree with CubeMX annotations.
@@ -70,7 +70,7 @@ The Python checks require only the standard library. CubeMX reopen reproduction 
 
 - **No interactive CubeMX GUI inspection** was performed; reopen/save validation used the native quiet CLI. Reviewers can inspect both files visually before deciding on submission.
 - **No new firmware build, flashing or electrical/continuity test** was performed for this documentation branch. Application paths, diagnostics and conditions were source-audited; vendor HAL/startup defaults were not exhaustively audited, and the baseline leaves PlatformIO framework/platform versions unpinned.
-- The owner directly observed **1.2** under the first module’s LCD, right of the ribbon slot. That confirms its revision. **Individual pin continuity, fitted solder bridges/components and the second module’s revision remain unconfirmed.**
+- The owner directly observed **1.2** under the first module’s LCD, right of the ribbon slot. The owner identifies both modules as V1.2 and records their visually observed solder-bridge states below. Electrical continuity and fitted component values remain open bench questions.
 - The owner confirmed **F1 protection is still uncorrected on the physical carrier and in the design**, and **dedicated handbrake testing has not occurred**. Those are retained facts, not assumptions that USB pedal operation validated protection or the handbrake port.
 - Effects of PC8/SD and heartbeat/flash/camera sharing remain untested. A shared connection is not proof of an observed malfunction.
 
@@ -209,5 +209,19 @@ Results in every checkout:
 - **This page only:** finding 6.
 
 Keep the PR unopened until the owner signs off.
+
+### Rear silkscreen dots and solder-bridge observations
+
+**Owner follow-up to Copilot finding 2 · 17 November 2026.** View the rear of the module with the USB-C end at the bottom. Three header rows have their legends printed farther inboard. Each has a white dot beside the header row and a matching white dot at the end of a short line above the two labels. The lower-left `B13 B12` legend shows the same convention as both power legends. Read the two labels from left to right in this rear view.
+
+| Header row in rear view | Offset legend | Left contact | Right contact |
+| --- | --- | --- | --- |
+| Upper left, P1 | `G 5V` | P1:1 · GND | P1:2 · 5V |
+| Upper right, P2 | `G 3V3` | P2:1 · GND | P2:2 · 3V3 |
+| Lower left, P1 | `B13 B12` | P1:43 · PB13 | P1:44 · PB12 |
+
+Keep these six silkscreen labels in the audit and describe the white-dot convention in the generated table or its reading guide. The [rear drawing, page 3](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx_BoardShape%20Board%20Shape%20%E5%A4%96%E5%BD%A2%20V12.pdf#page=3) shows the markings. The [V1.2 schematic, page 1](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx%20SchDoc%20V12.pdf#page=1) independently establishes the six header nets.
+
+**Visual inspection of two owner-identified WeAct V1.2 boards.** On both, SB3 alone appears bridged. SB1, SB2, SB4, SB5 and SB6 appear open. The rear legend identifies SB3 as `SPI_Flash_CS → D6` (PD6). The fitted part’s type and value and electrical continuity on each board remain open for the guided bench review.
 
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
