@@ -13,9 +13,9 @@ These notes support exploratory discussions, independent development in my fork,
 ## Notebook
 
 * [[Idea Inbox]] — New ideas, unanswered questions, and thoughts that haven’t found a permanent home.
-* [[V0 - Minimal Adapter]] — Simple, inexpensive open-hardware alternative to breadboard wiring.
-* [[V1 - Protected Fanatec Adapter]] — Fanatec-specific hardware with additional electrical protections and production-oriented design.
-* [[V2 - Wheelbase Open Gateway]] — Deferred, longer-term modular hardware architecture.
+* [V0 - Minimal Adapter](https://github.com/EpiJunkie/fanadapter/wiki/V0-%E2%80%90-Minimal-Adapter) — Simple, inexpensive open-hardware alternative to breadboard wiring.
+* [V1 - Protected Fanatec Adapter](https://github.com/EpiJunkie/fanadapter/wiki/V1-%E2%80%90-Protected-Fanatec-Adapter) — Fanatec-specific hardware with additional electrical protections and production-oriented design.
+* [V2 - Wheelbase Open Gateway](https://github.com/EpiJunkie/fanadapter/wiki/V2-%E2%80%90-Wheelbase-Open-Gateway) — Deferred, longer-term modular hardware architecture.
 * [[Shared Investigations]] — Research, measurements, protocol investigations, and technical considerations spanning multiple hardware versions.
 * [[Implementation Queue]] — Work sufficiently developed for Astra or another implementation session.
 
