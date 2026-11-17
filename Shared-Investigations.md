@@ -44,6 +44,13 @@ The STLINK-V3SET is now available. The November 17 decision is to defer further 
 
 **Audit method under discussion.** Capture the existing firmware configuration before evaluating pin moves. Record the exact commit, local changes and tool versions. Trace each signal through its STM32 pin and active peripheral function, the WeAct schematic and header position, and the carrier or breadboard connection. Keep source findings, drawing-based inferences and physical checks distinguishable.
 
+**CubeMX reference files for the audit PR.** Include two `.ioc` configurations, created in the local IDE environment with the same STM32CubeMX version and MCU database. Suggested names under `firmware-stm32/cubemx/` are:
+
+- `STM32H743VIT6.stock.ioc` — Select the bare STM32H743VIT6, save the new project with CubeMX defaults, and keep this baseline unchanged.
+- `STM32H743VIT6.weact-v1.2.ioc` — Start from a copy of the baseline and document how WeAct V1.2 connects the pins. Use the schematic to identify each onboard connection. The vendor’s [H743 example projects](https://github.com/WeActStudio/MiniSTM32H7xx/tree/ff1e3d67589293ed734df6b17e751b4668077f90/SDK/HAL/STM32H743) can help cross-check particular peripherals. Where connections depend on solder bridges or share a pin, describe the alternatives in the audit table. A single CubeMX pin selection represents one configuration.
+
+Reopen both files in CubeMX and review the differences. The reference files document the chip and module. The firmware source supplies the active Fanadapter assignments, and the PR contains no generated firmware.
+
 **Proposed audit table.** Keep one detailed pin map in `firmware-stm32/`, linked from the firmware README’s existing Pin map section. Use **WeAct header / pin (silkscreen)** as the first column. Write the connector and contact number with the rear silkscreen label in parentheses, e.g. **P1 pin 30 (`C8`)**. Keep **STM32 GPIO** in its own column (`PC8` in this example). For header diagrams, identify pin 1 and the viewing side. For each entry, cite the initialization code for the active MCU function and the revisioned WeAct drawing for the header contact and onboard connections. Include a **V0 carrier use (planned)** column from the first PR. For PC8, that cell would read “Pending V0 pin choice.” In the V0 hardware PR, replace provisional entries with the actual net and schematic reference, and record any firmware reassignment. V1 assignments can wait for the V1 design.
 
 **Coverage to discuss.** Account for each exposed WeAct header contact, including power and ground. Record onboard connections even where Fanadapter has no configured use. This lets a future designer tell whether a candidate pin is physically available and what using it would displace.
