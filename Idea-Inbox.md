@@ -14,6 +14,16 @@ Entries are exploratory unless explicitly marked as validated findings or accept
 - **Physical board identity and coverage:** confirm the actual WeAct PCB revision when the formal pin/peripheral audit resumes. Reference-design header parity is not a measurement of this assembled module. Separate dedicated handbrake mapping/interface coverage from the already reported pedal/direct-output tests.
 - **Future PCB architecture:** Home's V0 audit → corrected PCB direction and exploratory V1 protections remain separate from the jumper-based bench work. V2 remains deferred. This session did not choose protection circuits, new connectors, additional firmware peripherals or production requirements for these tracks.
 
+### Passive RJ12 tap PCBs
+
+**Proposed bench hardware, 17 November 2026.** Build passive inline PCBs that pass the six RJ12 conductors straight through between a Fanatec accessory and the wheelbase, with labeled probe points for the Rigol MHO984. This would let us capture startup and accessory activity while the original pair is operating. The hand-built cable tap has already been tried on the wheelbase. The PCB version is still an idea.
+
+The proposed `schematics/taps/` folder covers pedals, handbrake, SHIFTER1 (H-pattern), and SHIFTER2 (sequential). An open question is whether one numbered board with port-specific probe maps would suffice or whether separate layouts would make measurements easier.
+
+### Hardware folder outline
+
+The stash sketches breadboard documentation, passive taps, a handbrake module for electrical tests before V1 production, and carrier design files grouped with their enclosure, Gerbers, images and tools. It also sketches stock-MCU and WeAct CubeMX reference files as empty placeholders. Folder names and scope are still under discussion. One option for the V0 PR is `schematics/v0/` for the corrected minimal carrier and a link from the existing [shared wiring reference](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/schematics/README.md). Protected V1 hardware and bench fixtures can follow when their designs are ready.
+
 ## Optional coverage to prioritize later
 
 Source-edit/HMR recovery beyond a browser refresh, the minimum supported Chromium version, dedicated handbrake mapping, and longer-duration/instrumented performance checks were not established in this session. They are coverage choices for discussion, not blockers retroactively added to the completed bench milestones. The committed simulated-test and opt-in hardware-runner scopes are in [[Implementation Queue]].
