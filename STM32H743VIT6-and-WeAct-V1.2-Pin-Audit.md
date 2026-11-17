@@ -78,6 +78,18 @@ The Python checks require only the standard library. CubeMX reopen reproduction 
 
 PWM replacement-pin selection, compatibility with existing breadboard wiring, corrected V0 routing, `schematics/` documentation reorganization and a webconfig pin explorer remain follow-ups. The profile/data model leaves room for those decisions without introducing another profile/build now. DFU debugging stays separately deferred until the outstanding PRs are resolved.
 
-**Next action:** the owner and the two other review sessions inspect the branch and this page, especially drawing orientation, special pads, annotation semantics and evidence limits. Resolve review feedback on this branch before the owner decides whether to open an upstream PR. Upstream PRs/issues and the existing review descriptions were not changed by this work.
+## Review log
+
+### ChatGPT review · 17 November 2026
+
+Reviewed audit commit [`4a95c9a`](https://github.com/EpiJunkie/fanadapter/commit/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee) against upstream firmware [`8c48cfe`](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54). All eight tests passed in a clean Linux checkout, the generated table matched, and both handbrake lookups returned the same record. The firmware and WeAct V1.2 schematic support PC8 sharing microSD D0 and heartbeat PD13 sharing QSPI flash IO3. Physical continuity and behavior remain open bench questions.
+
+| Open finding | Reproduction | Acceptance check |
+| --- | --- | --- |
+| Windows-style checkout | A clean Linux clone with `core.autocrlf=true` failed the source hash check. The inventory also compares native path strings with slash-separated JSON paths. Native Windows execution remains unverified. | A clean CRLF checkout passes, a substantive firmware edit still fails, and Windows path separators resolve correctly. Record the platform tested. |
+| CubeMX onboard-net labels | Changing PD13 from `QSPI_BK1_IO3` to `QSPI_BK1_IO2` in a disposable copy of the JSON and regenerating Markdown still passed validation and all eight tests. The IOC still said IO3. The reviewed commit correctly says IO3. | Compare each represented onboard net in the annotated IOC label with the JSON. The deliberate PD13 mismatch must fail after regeneration. Restoring IO3 must pass. |
+| Non-GPIO function lookup | `--function reset-and-rom-entry` reported an unknown function even though the profile declares that ID. | Return the role and its cited evidence, with an empty contact list when no GPIO is assigned. |
+
+**Review order.** The IDE session should push the corrections to the existing audit branch and append the new commit and regression results here. Copilot should then review that exact commit against the original upstream baseline and append its findings under a separate dated heading on this page. Keep the original review tied to the commit it examined.
 
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
