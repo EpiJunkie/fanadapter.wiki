@@ -11,7 +11,7 @@ Entries are exploratory unless explicitly marked as validated findings or accept
 ## Hardware questions to resolve before expanding scope
 
 - **Carrier protection state:** the user confirmed installing the BOM's 5 A MF-RG500-0 PTC; replacement/current-limiting changes have not been reported. Later USB pedal operation establishes functionality, not that fault protection was corrected. Confirm what is physically installed and retain component qualification/wiring documentation with the hardware implementation. See [[Shared Investigations]].
-- **Physical board identity and coverage:** confirm the actual WeAct PCB revision when the formal pin/peripheral audit resumes. Reference-design header parity is not a measurement of this assembled module. Separate dedicated handbrake mapping/interface coverage from the already reported pedal/direct-output tests.
+- **Physical board identity and coverage:** the owner confirmed the first WeAct module as V1.2 (see [[Shared Investigations]]). Only the second module’s PCB revision remains open. Reference-design header parity is not a measurement of this assembled module. Separate dedicated handbrake mapping/interface coverage from the already reported pedal/direct-output tests.
 - **Future PCB architecture:** Home's V0 audit → corrected PCB direction and exploratory V1 protections remain separate from the jumper-based bench work. V2 remains deferred. This session did not choose protection circuits, new connectors, additional firmware peripherals or production requirements for these tracks.
 
 ### Passive RJ12 tap PCBs
