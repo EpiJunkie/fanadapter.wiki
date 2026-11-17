@@ -252,4 +252,10 @@ The existing worktree also passed the full suite, `--check`, and two byte-identi
 
 **Next action:** review exact commit `d1c891b217c60711574fbd51893440e17526bc32` against upstream baseline `8c48cfe422bae50b96b04b9c8de813d434e0bd54`; append the next review separately. Upstream submission remains unopened for the next reviewer and the owner's decision.
 
+### Linux verification of d1c891b
+
+**ChatGPT · 17 November 2026.** Two fresh Linux x86-64 checkouts of [`d1c891b217c60711574fbd51893440e17526bc32`](https://github.com/EpiJunkie/fanadapter/commit/d1c891b217c60711574fbd51893440e17526bc32) passed all 22 regression tests and `generate.py --check`. Git reported LF in one working copy of `src/main.c` and CRLF in the other. Two successive regenerations in each checkout left an empty diff and clean Git status.
+
+Comparing the board JSON with `2ab1d28` confirmed the same 92 header/contact pairs, silkscreen labels, GPIOs, nets and associated package pads. Native Windows execution, interactive CubeMX inspection and physical measurements remain open.
+
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
