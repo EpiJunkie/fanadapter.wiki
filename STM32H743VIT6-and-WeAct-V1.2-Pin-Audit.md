@@ -122,4 +122,92 @@ Both checkouts rejected a change to the heartbeat interval in `src/main.c` and a
 
 All three findings from the original review are closed at this commit. The next independent review is Copilot’s source and drawing check against upstream `8c48cfe`. Native Windows execution, interactive CubeMX inspection and electrical bench verification remain open.
 
+### Copilot independent review · 17 November 2026
+
+**Reviewed commit:** [`2ab1d28e97cc2c90bdbbd694e47e638eaab3168b`](https://github.com/EpiJunkie/fanadapter/commit/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) on `audit-stm32-weact-v1.2`, against upstream [`8c48cfe422bae50b96b04b9c8de813d434e0bd54`](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54) ([pinned comparison](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...2ab1d28e97cc2c90bdbbd694e47e638eaab3168b)). The local worktree was clean at that commit apart from the ignored `pin-audit/__pycache__/`. Its branch matched the fork, and Gugic `main` was still `8c48cfe`. All execution used disposable clones; the worktree and audit branch were not modified. The diff changes 17 documentation/tooling files and no firmware source, include or PlatformIO file. **No PR was opened.**
+
+**Result:** I found no incorrect header contact, net, MCU pad, capability or firmware assignment. Starting from a firmware function or from a header contact, a builder reaches the correct answer, and every corrected check reproduced on macOS and native Linux. The findings concern how a builder *verifies* parts of that answer from the cited drawings, plus validator hardening.
+
+#### Findings, in priority order
+
+1. **Medium — the cited contact-numbering evidence is invisible.** Every contact cites "B p1: … numbered pad identifiers", and the JSON says to [use numbered pads on page1](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/weact-v1.2.json#L4034). [Board page 1](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx_BoardShape%20Board%20Shape%20%E5%A4%96%E5%BD%A2%20V12.pdf#page=1) prints no pad numbers. The identifiers are hidden Altium pad designators in the PDF text layer (`PAP101`…`PAP1044`, `PAP201`…`PAP2044`, `PAP301`…`PAP304`); a 20× render of P1 pin 1 shows only the pad. The visible cue is ambiguous: **P2 pin 44 and P3 pin 4 are also square pads** on pages 1 and 3, in addition to each pin 1. The numbering itself is correct (see geometry below).
+   *Resolution:* say that PDF text search finds the designators — for example `PAP101` = P1 pin 1, `PAP1030` = P1 pin 30, `PAP301` = P3 pin 1. Warn that square pads are not unique pin-1 marks, and add the rear-view orientation. These are JSON/README text changes, followed by regeneration.
+2. **Low–medium, needs a decision — the row-1 "silkscreen" labels are not on the board.** The table shows P1 pin 1 (`G`), P1 pin 2 (`5V`), P2 pin 1 (`G`) and P2 pin 2 (`3V3`), citing "B p3: Rear silkscreen". On [page 3](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx_BoardShape%20Board%20Shape%20%E5%A4%96%E5%BD%A2%20V12.pdf#page=3), row 1 of both headers has no adjacent label; rows 2–22 are labelled, and the front views carry no header legends. The only nearby text is the separate `G 5V` / `G 3V3` callouts. The JSON itself says those must not be used to [infer header identity or continuity](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/weact-v1.2.json#L3990). The nets are correct per schematic page 1: GND/5V on P1 and GND/3V3 on P2.
+   *Decision:* either mark these four as unlabelled and cite the schematic net, or document the callouts as the row-1 legends and reconcile the non-header note.
+3. **Low, needs a decision — the reset/ROM-entry role omits the documented NRST pulse.** The lookup behaves as requested: evidence with empty contact lists. However, RM0433 Rev 7 §8.4.2, Figure 43 (p. 327) lists `SFTRESET` among the inputs to the pulse generator that drives NRST low for at least 20 µs. So `reboot`/`dfu` (`NVIC_SystemReset`) should pulse P2 pin 10 (`NR`). Through R1 330 Ω, that pulse also reaches `SYS_RESET`, which feeds TFT `LCD_RESET` and camera `DVP_RST` (schematic p1, p3, p6). "The application does not drive NRST … via GPIO" is true but incomplete for a builder wiring `NR`. Not measured.
+   *Suggestion:* keep the empty contact list, and add a cited note to the role and the P2 pin 10 row.
+4. **Low — the CubeMX header-identity check is a substring match.** [generate.py L142-L143](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/generate.py#L142-L143) accepts any label that *contains* `P2_28_B1`. In a disposable clone, I changed the `.ioc` and recorded its new hash, the documented flow after a deliberate change. `PB1.GPIO_Label=P2_28_B10`, which names the B10 contact, then passed `--check` and all 15 tests; `XP2_28_B1_PB1` also passed `--check`. All 78 current header labels match exactly, so nothing is masked today.
+   *Fix:* require `label.split('__')[0] == identity`. A dropped net suffix (PC8 without `__MicroSD_D0`) also passes `--check`, although the unit suite catches it.
+5. **Low — Git-ignored files cause false inventory failures.** The inventory walks the filesystem ([generate.py L108-L110](https://github.com/EpiJunkie/fanadapter/blob/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b/firmware-stm32/pin-audit/generate.py#L108-L110)). A Finder `.DS_Store` in `firmware-stm32/src` is ignored by the repository `.gitignore`, so `git status` stays clean, yet `--check` fails with "Firmware file inventory changed". This affects macOS, the platform the audit was validated on.
+   *Fix:* exclude ignored files, for example with `git ls-files --cached --others --exclude-standard`, while still treating new untracked sources as significant.
+6. **Low, this page only — the page header still describes `4a95c9a`.** "Review references" links the README, CubeMX provenance and table at `4a95c9a`, and the comparison link uses the moving branch name. "Reproduction and verification" still reports eight tests. The review log explains this history, but a reader starting at the top sees the pre-correction state. The generated table is byte-identical at both commits.
+7. **Polish.** Some run-together JSON text reaches the table: "All92", "page1", "pin6" (in the P2 pin 8 row), "to5V", "board5V", "nominal0ohm", "QSPIIO3" and "main.c709-710", plus "suffix6" and "exit0" in `validation.json`. The P2 pin 8 row says "pads 6" next to "Not a direct wire to package pin6". The validator also allows a `backup_power` kind that no contact uses; `VB` is recorded as `power`.
+
+#### Header geometry from the vendor drawings
+
+I analysed the pinned WeAct [`ff1e3d6`](https://github.com/WeActStudio/MiniSTM32H7xx/tree/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware) PDFs. The GitHub blob IDs (`245e5c5f…`, `8f237075…`) and the JSON SHA-256 values match the analysed copies.
+
+| View, USB-C at bottom | P1 | P2 | P3 (SWD) |
+| --- | --- | --- | --- |
+| **Front / component side** (board p1 mechanical, p2 render) | Right header. Pin 1 is the top row, outer (right) column, square pad. Odd pins outer, even pins inner. | Left header. Pin 1 is the top row, inner (right) column, square pad. Odd pins inner, even pins outer. | Top right. Pin 1 `3.3V` at the right … pin 4 `GND` at the left. |
+| **Rear / silkscreen side** (board p3) | Left header. Pin 1 is the top row, outer (left) column. | Right header. Pin 1 is the top row, inner (left) column. | Top left. Pin 1 `3.3V` at the left. |
+
+- **Pin identity:** on page 1, `PAP101` and `PAP103` lie in the right header's outer column, and `PAP102` and `PAP104` in its inner column. `PAP201` is the left header's top-inner pad, `PAP2044` its bottom-outer pad, and `PAP301` the right end of P3. The rear labels in rows 2–22 (`E1 E0` … `B13 B12` and `E2 E3` … `GND GND`) agree with that parity at every row. Inner/outer parity survives mirroring; left/right does not.
+- **Nets and package pins:** I parsed all 88 P1/P2 nets from the [schematic page 1](https://github.com/WeActStudio/MiniSTM32H7xx/blob/ff1e3d67589293ed734df6b17e751b4668077f90/Hardware/STM32H7xx%20SchDoc%20V12.pdf#page=1) text layer, and they match the JSON. U1 pin numbers match `mcu.json` for all 100 package contacts: 89 by text pairing, and the stacked VSS/VDD pins and PH0 by inspection. P3 pin 1 is `VDD-MCU`, which a wire ties to `3V3`. SWDIO and SWCLK reach PA13/PA14 through **R2/R3 22 Ω**.
+- **Power:** USB VBUS reaches the 5V contacts through Schottky **D10**; **SB6** bypasses D10 when closed (p2). 5V feeds the buck regulator U2, which makes 3V3. `VB` reaches VBAT only through **D4 BAT54C**. `V+` (VREF+) is tied to the FB1-filtered VDDA through **R9 0 Ω**.
+- **Reset:** the U9 MAX809 drives `NR`/NRST through **R4 1.5 kΩ**; SW3 and C4 are also on NRST. `SYS_RESET` is NRST through **R1 330 Ω**, with C1. BOOT0 is not on a header; it has R7 10 kΩ to GND.
+- **Bridges and fitted components:** SB1 (PA7 → camera PWDN), SB2 (PD4 → card detect), SB3 (PD6 → SPI-flash CS), SB4/SB5 (camera AF supply/ground) and SB6 match the rear legend and are conditioned in the JSON. Their fitted state is not established by the drawings and correctly remains unverified. Component-dependent paths name their series or driver part. All 36 J2/J3/U6/U7/U8 pin targets match schematic pages 3–6.
+
+#### Firmware trace at `8c48cfe`
+
+An independent sweep of every GPIO, HAL and alternate-function operation in `src/` and `include/` found exactly the profile's 19 GPIOs; PH0/PH1 are used by the HSE configuration. The 24-file inventory matches, and all 40 distinct cited line ranges contain the cited code.
+
+| Function | Upstream source | GPIO / pad → contact | Onboard path (schematic page) |
+| --- | --- | --- | --- |
+| `handbrake-pwm` | [outputs.c L47-55](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/outputs.c#L47-L55); [L96-122](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/outputs.c#L96-L122) sets AF2 at L99–104, *before* PWM init, and PWM failure is non-fatal; [L194-197](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/outputs.c#L194-L197) applies `value >> 4`; [mapping.c L304-315](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/mapping.c#L304-L315) writes both the PWM and the pedal stream; [main.c L131-150](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L131-L150) gives HSI 64 MHz with APB1 ÷1, so 15.625 kHz | PC8 / 65 → **P1 pin 30 (`C8`)** | R26 22 Ω → U6 pin 7 DAT0; R28 47 kΩ pull-up and D15 ESD on the socket side (p1, p4) |
+| `heartbeat-pe3` | [main.c L41-44](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L41-L44) pin array; [L262-276](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L262-L276) push-pull outputs, no pull; [L693-697](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L693-L697) initialized before clock setup; [L732-736](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L732-L736) toggled every 1000 ms; [L740-750](https://github.com/Gugic/fanadapter/blob/8c48cfe422bae50b96b04b9c8de813d434e0bd54/firmware-stm32/src/main.c#L740-L750) `Error_Handler` | PE3 / 2 → **P2 pin 4 (`E3`)** | VT2 PDTC114ET → E3 blue LED, with R6 1.5 kΩ from VDD-MCU (p1 KEY & LED) |
+| `heartbeat-pb7` | same | PB7 / 93 → **P1 pin 7 (`B7`)** | J2 pin 7 `DVP_VSYNC`, direct (p1, p3) |
+| `heartbeat-pb0` | same | PB0 / 34 → **P2 pin 27 (`B0`)** | none drawn |
+| `heartbeat-pb1` | same | PB1 / 35 → **P2 pin 28 (`B1`)** | none drawn |
+| `heartbeat-pe1` | same | PE1 / 98 → **P1 pin 3 (`E1`)** | J2 pin 20 `DVP_D3`, direct (p1, p3) |
+| `heartbeat-pd13` | same | PD13 / 60 → **P1 pin 35 (`D13`)** | R30 33 Ω → U7 pin 7 `nHOLD/IO3`; R36 100 kΩ pulls U7 nCS to 3V3 (p1, p5) |
+
+**Wiki claims.**
+- **Supported:** the six Findings-table rows (including PA4/PC6/PC7 camera sharing, C2/C3 → PC2_C/PC3_C, and the USB roles) trace to the cited source and drawings.
+- **Reproduced:** two recorded claims reproduced independently. The installed CubeMX `STM32H743VITx.xml` and GPIO-modes XML match their recorded hashes, and `mcu.json` equals the XML: 100 pins with names, types and all 893 signal names. A quiet-CLI reopen with CubeMX 6.18.1 / DB.6.0.181 returned four `OK` responses and saved both `.ioc` files byte-identically.
+- **Beyond the evidence:** findings 1 and 2. "Header … identities agree with CubeMX annotations" is true today, but the check would not catch finding 4.
+- **Owner-recorded facts:** the V1.2 marking, F1 status and absence of handbrake testing are owner records, not source or drawing facts. Board page 2 does show the `V1.2 WeAct` legend right of the TFT ribbon slot, consistent with the observation.
+
+#### Reproduction
+
+| Platform | Checkouts |
+| --- | --- |
+| macOS 26.7.1 (25G241) arm64 · Python 3.15.2 · Git 2.50.1 (Apple Git-155) | Fresh `--no-hardlinks` clone with `core.autocrlf=false` / `core.eol=lf` |
+| Debian 12 (bookworm) aarch64 container on linuxkit 7.0.14, network disabled · Python 3.11.2 · Git 2.39.5 | Fresh LF clone and fresh `core.autocrlf=true` clone (757 CRLF lines in `main.c`) |
+
+Results in every checkout:
+- **Suite and table:** 15/15 tests passed. `--check` reported 92 contacts, 100 pads and 21 roles. Regeneration left `git status --porcelain` empty and `git diff --exit-code` clean.
+- **Handbrake lookups:** `--function handbrake-pwm`, `--contact P1:30` and `--gpio PC8` printed byte-identical output (SHA-256 `f76be88f…`): P1:30 `C8` → PC8 pad 65 → `GPIO_AF2_TIM3` → U6 pin 7 via R26.
+- **PD13 net mismatch:** I changed PD13's net from `QSPI_BK1_IO3` to `QSPI_BK1_IO2` with a one-line edit. Regeneration exited 1 and left the Markdown untouched. A validation-bypassing render followed by `--check` also exited 1 with `CubeMX label disagrees with onboard net: PD13`, and lookups refused. Restoring IO3 passed.
+- **Firmware edit:** I changed `{GPIOD, GPIO_PIN_13}` to `GPIO_PIN_12` in `main.c`. `--check`, regeneration and lookup each exited 1 with `Audited source changed`. Restoring the file passed.
+- **Reset/ROM-entry role:** `--function reset-and-rom-entry` exited 0 with four citations: `main.c` L529-567, L583-590 and L693-699, and `protocol.c` L390-406. Its `contacts`, `mcu_package_contacts` and `onboard` lists were empty.
+- **Error paths:** an unknown function ID exited 1, and a hand-edited table cell was reported as stale.
+
+#### Not verified
+
+- **Hardware:** no hardware was used. Physical continuity, fitted parts and bridge states (SB1–SB6, R9, R26, R30, VT2, D4 and D10) and the second module's revision are unverified. So are F1 status and any electrical effect of the shared nets or of the reset pulse in finding 3.
+- **Other platforms and tools:** native Windows, a firmware build or flash, and interactive CubeMX GUI inspection.
+- **Outside the audit's source scope:** pin handling by the ROM bootloader after `dfu` (AN2606), and HAL/startup defaults.
+
+#### Recommendation
+
+**Submit upstream after a small documentation revision.** No mapping, net or firmware correction is needed.
+
+- **Before opening the PR:** resolve findings 1 and 2. These are JSON/README text changes plus regeneration.
+- **Owner decisions:** the wording for finding 2, and finding 3. I recommend keeping the empty contact list and adding an RM0433 note.
+- **This PR or a follow-up:** findings 4 and 5 are small validator changes.
+- **This page only:** finding 6.
+
+Keep the PR unopened until the owner signs off.
+
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
