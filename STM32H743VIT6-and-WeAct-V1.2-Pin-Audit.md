@@ -114,4 +114,12 @@ Windows drive/backslash paths were exercised through `PureWindowsPath`, includin
 
 **Next action:** give Copilot exact commit `2ab1d28e97cc2c90bdbbd694e47e638eaab3168b` and upstream baseline `8c48cfe422bae50b96b04b9c8de813d434e0bd54`, then append its review separately. Submission remains the owner's decision after private review.
 
+### ChatGPT verification of corrections · 17 November 2026
+
+Independently verified [`2ab1d28`](https://github.com/EpiJunkie/fanadapter/commit/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) in two fresh Linux checkouts, one LF and one CRLF. All 15 tests and `generate.py --check` passed in each. Regenerating the Markdown left both checkouts clean.
+
+Both checkouts rejected a change to the heartbeat interval in `src/main.c` and a PD13 JSON net changed to `QSPI_BK1_IO2` while the IOC specified `QSPI_BK1_IO3`. Restoring each input made validation pass. The reset role returned its source citations and an empty contact list, an unknown function ID produced an error, and both directions of the handbrake lookup returned the same record.
+
+All three findings from the original review are closed at this commit. The next independent review is Copilot’s source and drawing check against upstream `8c48cfe`. Native Windows execution, interactive CubeMX inspection and electrical bench verification remain open.
+
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
