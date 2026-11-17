@@ -92,4 +92,26 @@ Reviewed audit commit [`4a95c9a`](https://github.com/EpiJunkie/fanadapter/commit
 
 **Review order.** The IDE session should push the corrections to the existing audit branch and append the new commit and regression results here. Copilot should then review that exact commit against the original upstream baseline and append its findings under a separate dated heading on this page. Keep the original review tied to the commit it examined.
 
+### IDE corrections and validation · 17 November 2026
+
+The three findings above are addressed in follow-up commit
+[`2ab1d28e97cc2c90bdbbd694e47e638eaab3168b`](https://github.com/EpiJunkie/fanadapter/commit/2ab1d28e97cc2c90bdbbd694e47e638eaab3168b)
+on the same fork branch, `audit-stm32-weact-v1.2`.
+[Corrections since the reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/4a95c9a8c61919d9d5ffdd370eb6b8ae3d7020ee...2ab1d28e97cc2c90bdbbd694e47e638eaab3168b) ·
+[Complete contribution against the original upstream base](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...2ab1d28e97cc2c90bdbbd694e47e638eaab3168b).
+The original review remains tied to `4a95c9a`; its findings describe that commit.
+**No GitHub PR or draft has been opened.**
+
+| Finding | Correction and verified result |
+| --- | --- |
+| Checkout portability | Firmware and `.ioc` hashes normalize only CRLF → LF; other bytes remain significant. Inventory paths use repository-relative forward slashes, text reads use explicit UTF-8, and unchanged Markdown retains its checkout bytes. Clean LF and CRLF clones of this exact commit both pass `--check`, all 15 tests and clean regeneration. A substantive `src/main.c` edit fails in each clone; restoring the source passes. |
+| CubeMX onboard nets | All 41 net-bearing annotations are checked against the board JSON, with explicit `_VIA_SB<n>` suffix handling. The regression changes only PD13's JSON net from `QSPI_BK1_IO3` to `QSPI_BK1_IO2` in a disposable copy and directly regenerates Markdown; validation rejects the net disagreement despite a current table. Restoring IO3 passes. The published mapping and `.ioc` files remain unchanged. |
+| Non-GPIO roles | `--function reset-and-rom-entry` now returns the declared role and source evidence with empty physical-contact, package-contact and onboard lists. Tests cover all three declared non-GPIO roles and require genuinely unknown IDs to remain errors. |
+
+**Validation environment:** macOS **26.7.1 ARM64**, Python **3.15.2**, Git **2.50.1 (Apple Git-155)**. Two fresh local Git clones used `core.autocrlf=false` / `core.eol=lf` and `core.autocrlf=true`, respectively. Physical LF/CRLF bytes were verified in **31 files per clone**: all audited firmware files, four maintained JSON files, both `.ioc` references and the generated Markdown. The complete **15-test suite**, `generate.py --check`, regeneration, empty `git diff --exit-code` and clean `git status --porcelain` passed in both clones. The existing worktree also passed the suite and regenerated without a diff. No firmware source or electrical mapping changed.
+
+Windows drive/backslash paths were exercised through `PureWindowsPath`, including matching the JSON inventory and resolving slash-separated JSON paths. **Native Windows and Linux were not run for this follow-up.** The earlier Linux result belongs to the original review above. No new CubeMX reopen, GUI inspection or hardware test was performed; historical CubeMX byte-identical reopen evidence is preserved, and role-only LED/button/oscillator annotations are not represented net-name checks. The existing continuity, board-population, F1 and handbrake limitations remain open.
+
+**Next action:** give Copilot exact commit `2ab1d28e97cc2c90bdbbd694e47e638eaab3168b` and upstream baseline `8c48cfe422bae50b96b04b9c8de813d434e0bd54`, then append its review separately. Submission remains the owner's decision after private review.
+
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
