@@ -10,11 +10,11 @@ This proposed contribution documents the current firmware and module wiring so a
 | --- | --- |
 | Audited upstream base | [`8c48cfe422bae50b96b04b9c8de813d434e0bd54`](https://github.com/Gugic/fanadapter/commit/8c48cfe422bae50b96b04b9c8de813d434e0bd54), fetched from Gugic/main |
 | Pushed topic branch | [`EpiJunkie/fanadapter:audit-stm32-weact-v1.2`](https://github.com/EpiJunkie/fanadapter/tree/audit-stm32-weact-v1.2) |
-| Review commit | [`d1c891b217c60711574fbd51893440e17526bc32`](https://github.com/EpiJunkie/fanadapter/commit/d1c891b217c60711574fbd51893440e17526bc32) |
-| Complete comparison | [Base → reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...d1c891b217c60711574fbd51893440e17526bc32) |
-| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/PIN-AUDIT.md) |
-| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/pin-audit/README.md) |
-| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/cubemx/validation.json) |
+| Review commit | [`fe5cf169e1c9887a518266493e0735f6ee92acc0`](https://github.com/EpiJunkie/fanadapter/commit/fe5cf169e1c9887a518266493e0735f6ee92acc0) |
+| Complete comparison | [Base → reviewed commit](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...fe5cf169e1c9887a518266493e0735f6ee92acc0) |
+| Generated pin table | [firmware-stm32/PIN-AUDIT.md](https://github.com/EpiJunkie/fanadapter/blob/fe5cf169e1c9887a518266493e0735f6ee92acc0/firmware-stm32/PIN-AUDIT.md) |
+| Maintenance, scope and source method | [pin-audit/README.md](https://github.com/EpiJunkie/fanadapter/blob/fe5cf169e1c9887a518266493e0735f6ee92acc0/firmware-stm32/pin-audit/README.md) |
+| CubeMX provenance and reopen results | [cubemx/README.md](https://github.com/EpiJunkie/fanadapter/blob/fe5cf169e1c9887a518266493e0735f6ee92acc0/firmware-stm32/cubemx/README.md) and [validation.json](https://github.com/EpiJunkie/fanadapter/blob/fe5cf169e1c9887a518266493e0735f6ee92acc0/firmware-stm32/cubemx/validation.json) |
 
 Local worktree: `/Users/epijunkie/Source/Gugic/fanadapter-pin-audit-2026-11-17`.
 The original checkout remains on `update_webconfig`; other worktrees and the existing `schematics_folder_structure` stash were preserved. The pre-existing local `pin_audit` branch was not repurposed.
@@ -39,7 +39,7 @@ The original checkout remains on `update_webconfig`; other worktrees and the exi
 | Labels **C2/C3** reach physical **PC2_C/PC3_C** pads | Preserve the package-pad names and internal analog-switch constraints despite normalized logical GPIO join keys. |
 | Actual USB configuration is **PA11/PA12 FS device**, **PB14/PB15 HS controller with embedded FS PHY as host**; **PA9/PA10 remain USART1** while USB is mounted | Source macros/init override several stale reversed comments. WeAct’s `USB1_DN/DP` net names do not identify STM32 controller numbers. |
 
-All findings are tied to the audited source or pinned WeAct drawings in the repository artifact. They do not establish electrical continuity on either assembled module or a malfunction caused by a shared connection.
+The source/drawing findings are tied to the audited source and pinned WeAct drawings. The guided bench observations now carried in the audit verify only their named contact or connection segments; they do not establish every downstream path or a malfunction caused by shared wiring.
 
 ## Reproduction and verification
 
@@ -275,5 +275,16 @@ Comparing the board JSON with `2ab1d28` confirmed the same 92 header/contact pai
 **Earlier functional evidence.** The owner reported H-pattern and sequential shifting, pedal UART operation, handbrake PWM activity, and a Web Config handbrake command registering in the Fanatec Windows application. The handbrake observations support functional signaling. Which path carried that particular command and coverage of dedicated handbrake-port configurations remain unspecified.
 
 **Disposition.** Close routine bench testing for this mapping audit. The 92-contact map remains a drawing-based reference with the individual bench checks above. The next documentation change is to carry those checks into the maintained audit JSON and regenerate the table. Keep all six heartbeat pins marked as driven by the current firmware, including the fatal-error path. Record PC8’s microSD sharing, PD13’s QSPI sharing and PD6’s SB3-dependent chip-select connection independently of future carrier allocation. Revisit reuse or take another measurement when a specific carrier design depends on it.
+
+### Bench evidence folded into the audit · 17 November 2026
+
+Pushed [`fe5cf169e1c9887a518266493e0735f6ee92acc0`](https://github.com/EpiJunkie/fanadapter/commit/fe5cf169e1c9887a518266493e0735f6ee92acc0) to `audit-stm32-weact-v1.2`.
+[Evidence follow-up from `d1c891b`](https://github.com/EpiJunkie/fanadapter/compare/d1c891b217c60711574fbd51893440e17526bc32...fe5cf169e1c9887a518266493e0735f6ee92acc0) · [Full comparison against upstream](https://github.com/EpiJunkie/fanadapter/compare/8c48cfe422bae50b96b04b9c8de813d434e0bd54...fe5cf169e1c9887a518266493e0735f6ee92acc0).
+
+The maintained JSON and regenerated guide attach the PC8, PD13, PD6/SB3, external NR and heartbeat observations to their specific contacts, connections and roles. Board A electrical evidence, Board B visual evidence and earlier functional reports remain distinct. The PD13 reading remains inconclusive; R26/microSD, R30/QSPI, `dfu` and downstream TFT/camera reset behavior were not promoted to measured evidence. The approximately 26 µs interval is attributed to external `NR`, not internal MCU reset duration. Tested v0.6.2 build `6faeb9e` remains distinct from audited baseline `8c48cfe`; Git comparison confirms only SimHub changes between them.
+
+**Verification:** all **22 existing audit tests** and `generate.py --check` passed on macOS ARM64 / Python 3.15.2. Two successive regenerations left an empty diff and clean Git status. All **92 contact mappings**—header/pin, silkscreen, GPIO, net, kind and MCU pads—match `d1c891b`. All six heartbeat/fatal-error assignments remain intact, and the reset role retains empty contact/package/onboard lists. The validator and tests are unchanged; generator changes only present the added evidence. Firmware, future allocation and `schematics/README.md` assembly-label work are untouched.
+
+The guided bench review remains complete for this mapping audit, with its stated evidence limits preserved. No additional hardware measurements were taken in this documentation update. **The upstream PR remains unopened for owner review.**
 
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
