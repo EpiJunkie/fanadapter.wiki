@@ -68,10 +68,12 @@ The Python checks use the standard library; Git checkouts also require Git for t
 
 ## Limits and open bench questions
 
+The [guided bench review](#guided-bench-validation) closed routine testing for this audit. It records the verified segments and the evidence that remains limited to the drawings.
+
 - **No interactive CubeMX GUI inspection** was performed; reopen/save validation used the native quiet CLI. Reviewers can inspect both files visually before deciding on submission.
-- **No new firmware build, flashing or electrical/continuity test** was performed for this documentation branch. Application paths, diagnostics and conditions were source-audited; vendor HAL/startup defaults were not exhaustively audited, and the baseline leaves PlatformIO framework/platform versions unpinned.
-- The owner directly observed **1.2** under the first module’s LCD, right of the ribbon slot. The owner identifies both modules as V1.2 and records their visually observed solder-bridge states below. Electrical continuity and fitted component values remain open bench questions.
-- The owner confirmed **F1 protection is still uncorrected on the physical carrier and in the design**, and **dedicated handbrake testing has not occurred**. Those are retained facts, not assumptions that USB pedal operation validated protection or the handbrake port.
+- The documentation branch introduced no firmware build or flashing step. The owner subsequently tested the upstream release on the bench. Application paths, diagnostics and conditions were source-audited; vendor HAL/startup defaults were not exhaustively audited, and the baseline leaves PlatformIO framework/platform versions unpinned.
+- The owner directly observed **1.2** under the first module’s LCD, right of the ribbon slot. The owner identifies both modules as V1.2 and records their visually observed solder-bridge states below. Board A’s measured SB3 and C8 continuity are recorded below. Board B’s bridge evidence is visual. Fitted component values remain unverified.
+- The owner reported that F1 protection still needs correction on the physical carrier and in its design. The owner also observed handbrake PWM and a Web Config command registering in the Fanatec Windows application. The exact route for that command and full dedicated-port coverage remain unverified.
 - Effects of PC8/SD and heartbeat/flash/camera sharing remain untested. A shared connection is not proof of an observed malfunction.
 
 ## Scope held for later work
@@ -257,5 +259,21 @@ The existing worktree also passed the full suite, `--check`, and two byte-identi
 **ChatGPT · 17 November 2026.** Two fresh Linux x86-64 checkouts of [`d1c891b217c60711574fbd51893440e17526bc32`](https://github.com/EpiJunkie/fanadapter/commit/d1c891b217c60711574fbd51893440e17526bc32) passed all 22 regression tests and `generate.py --check`. Git reported LF in one working copy of `src/main.c` and CRLF in the other. Two successive regenerations in each checkout left an empty diff and clean Git status.
 
 Comparing the board JSON with `2ab1d28` confirmed the same 92 header/contact pairs, silkscreen labels, GPIOs, nets and associated package pads. Native Windows execution, interactive CubeMX inspection and physical measurements remain open.
+
+### Guided bench validation
+
+**17 November 2026.** The owner tested a WeAct Mini STM32H743VIT6 V1.2, primarily as a bare module connected to macOS over USB-C, using a Rigol MHO984 and a Fluke 115. The tested firmware was upstream Fanadapter v0.6.2, reference build `6faeb9e`. The three subsequent commits through the audited baseline `8c48cfe` changed only the SimHub plugin. The published audit snapshot is `d1c891b`. [Upstream comparison](https://github.com/Gugic/fanadapter/compare/6faeb9ee03a28f27387533552000376cd07580bb...8c48cfe422bae50b96b04b9c8de813d434e0bd54) · [Pinned pin table and source citations](https://github.com/EpiJunkie/fanadapter/blob/d1c891b217c60711574fbd51893440e17526bc32/firmware-stm32/PIN-AUDIT.md)
+
+| Contact or function | Owner’s bench evidence | What the evidence establishes |
+| --- | --- | --- |
+| `NR` · P2:10 | At rest ≈3.3 V. Button press held NR low for 157.5 ms. For `reboot`, NR was near zero for ≈26 µs. Falling edge to 1.65 V on recovery was ≈114 µs. Start of rise to 3.0 V was ≈524 µs, with return to ≈3.3 V around 1 ms. | The external reset contact pulses on software reboot. The intervals have different cursor endpoints. Internal MCU reset duration, `dfu`, TFT/camera reset behavior and the cause of the recovery shape were outside this measurement. Acquisition and cursors were saved on the Rigol. Raw export is unconfirmed. |
+| Heartbeat | Blue LED (PE3 path) pulsed visibly. PB7 (P1:7) and PB0 (P2:27) showed repeating waveforms consistent with about one second high and one second low. | Representative scope confirmation of the normal heartbeat (≈0.5 Hz full cycle). PB1, PE1 and PD13 remain source-confirmed outputs. |
+| `D6` · P1:13 · PD6 / SB3 | Board A, shorted leads 0.1 Ω, SB3 pad-to-pad 0.2 Ω, D6 to the reported right SB3 pad 0.3 Ω. Only SB3 appeared closed on both boards in the earlier visual inspection. | SB3 is electrically closed on Board A and D6 reaches it. Board B’s evidence is visual. The schematic routes the bridged net to U8 SPI-flash chip select. U8 population and the bridge material/value were not established. |
+| `C8` · P1:30 · PC8 | Board A, C8 to STM32 pad 65 ≈0.1 Ω. An additional 0.3 Ω reading and a drifting megohm reading involved an unidentified resistor location. | The header-to-MCU segment has continuity. R26 (nominal 22 Ω) and the branch to microSD D0 remain drawing evidence. |
+| `D13` · P1:35 · PD13 | Board A, 9.29 MΩ to presumed STM32 pad 60 with uncertain probe contact. | Inconclusive. Keep the header mapping and path through R30 (nominal 33 Ω) to QSPI IO3 attributed to the drawing. There is no basis for diagnosing an open trace from this reading. |
+
+**Earlier functional evidence.** The owner reported H-pattern and sequential shifting, pedal UART operation, handbrake PWM activity, and a Web Config handbrake command registering in the Fanatec Windows application. The handbrake observations support functional signaling. Which path carried that particular command and coverage of dedicated handbrake-port configurations remain unspecified.
+
+**Disposition.** Close routine bench testing for this mapping audit. The 92-contact map remains a drawing-based reference with the individual bench checks above. The next documentation change is to carry those checks into the maintained audit JSON and regenerate the table. Keep all six heartbeat pins marked as driven by the current firmware, including the fatal-error path. Record PC8’s microSD sharing, PD13’s QSPI sharing and PD6’s SB3-dependent chip-select connection independently of future carrier allocation. Revisit reuse or take another measurement when a specific carrier design depends on it.
 
 [[Shared Investigations]] · [[Implementation Queue]] · [[Home]]
